@@ -17,7 +17,7 @@
     },
     {
       q: 'Tell me about your products',
-      a: 'The Free Invoice Generator (invoicegenerator.thecodecipher.com) makes an invoice PDF in your browser: any currency and tax, no sign-up, no watermark, nothing uploaded. It is free and live now. Tabulo is a calculator with tabs: keep several calculations open and link results between them. Optipixa shrinks photos to the exact size online forms ask for, right on your phone. Tabulo and Optipixa are private, ad-free, work offline and are in closed testing on Android.'
+      a: 'The Free Invoice Generator (invoicegenerator.thecodecipher.com) makes an invoice PDF in your browser: any currency and tax, no sign-up, no watermark, nothing uploaded. It is free and live now. Tabulo is a calculator with tabs: keep several calculations open and link results between them. It is live on Google Play for Android. Optipixa shrinks photos to the exact size online forms ask for, right on your phone; it is in closed testing on Android. Both apps are private, ad-free and work offline.'
     },
     {
       q: 'How do I start a project?',
