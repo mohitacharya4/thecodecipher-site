@@ -1,6 +1,7 @@
 // Builds the deployable site into _site/: copies the hand-written pages,
-// renders each Markdown post in content/posts/<slug>/index.md to static HTML,
-// and generates the blog index, homepage "Writing" section, sitemap, RSS feed,
+// renders each Markdown post in content/posts/<slug>/index.md and each service
+// in content/services/<slug>/index.md to static HTML, and generates the blog
+// index, the services hub, homepage "Writing" section, sitemap, RSS feed,
 // llms.txt and robots.txt.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -10,6 +11,8 @@ import { execFileSync } from 'node:child_process';
 import matter from 'gray-matter';
 import { SITE, esc, homeSection, postPage, blogIndexPage } from './templates.mjs';
 import { isoDate, renderMarkdown, renderFaq } from './markdown.mjs';
+import { loadServices, relatedPosts } from './services.mjs';
+import { servicePage, servicesIndexPage } from './service-templates.mjs';
 
 // Only these files and folders are published. Anything else in the repo stays private.
 const PUBLIC = [
@@ -124,11 +127,14 @@ export function gitDate(root, file) {
   }
 }
 
-function sitemap(posts, homeUpdated) {
+function sitemap(posts, homeUpdated, services = []) {
   const latest = posts.reduce((m, p) => (p.updated > m ? p.updated : m), '');
   const home = latest > homeUpdated ? latest : homeUpdated;
+  const servicesUpdated = services.reduce((m, s) => (s.updated > m ? s.updated : m), '');
   const urls = [
     { loc: `${SITE.url}/`, lastmod: home },
+    ...(services.length ? [{ loc: `${SITE.url}/services/`, lastmod: servicesUpdated }] : []),
+    ...services.map((s) => ({ loc: s.url, lastmod: s.updated })),
     { loc: `${SITE.url}/blog/`, lastmod: latest || homeUpdated },
     ...posts.map((p) => ({ loc: p.url, lastmod: p.updated })),
   ];
@@ -167,7 +173,7 @@ ${p.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
 }
 
 // llms.txt (llmstxt.org): a plain-text map of the site for AI assistants.
-function llms(posts) {
+function llms(posts, services = []) {
   return `# ${SITE.name}
 
 > ${SITE.description}
@@ -177,12 +183,17 @@ Contact: thecodecipher@gmail.com · Book a call: https://cal.com/thecodecipher/1
 ## Pages
 
 - [Home](${SITE.url}/): products, services and contact
+- [Services](${SITE.url}/services/): what we build for businesses, with starting prices in INR
 - [Blog](${SITE.url}/blog/): guides and field notes
 - [Free Invoice Generator](https://invoicegenerator.thecodecipher.com/): free web app that makes invoice PDFs on any device, no sign-up, nothing uploaded
 - [Tabulo](https://tabulo.thecodecipher.com/): multi-tab calculator for Android, live on Google Play: https://play.google.com/store/apps/details?id=com.thecodecipher.tabulo
 - [Optipixa](https://optipixa.thecodecipher.com/): photo compressor for Android that hits exact file sizes offline
 
-## Blog posts
+${services.length ? `## Services
+
+${services.map((s) => `- [${s.name}](${s.url}): ${s.summary}`).join('\n')}
+
+` : ''}## Blog posts
 
 ${posts.map((p) => `- [${p.title}](${p.url}): ${p.summary}`).join('\n')}
 `;
@@ -258,10 +269,19 @@ export function build({ root, out, today = new Date().toISOString().slice(0, 10)
 
   mkdirSync(join(out, 'blog'), { recursive: true });
   writeFileSync(join(out, 'blog', 'index.html'), blogIndexPage(posts));
+
+  const services = loadServices(root);
+  for (const service of services) {
+    const dest = join(out, 'services', service.slug);
+    mkdirSync(dest, { recursive: true });
+    writeFileSync(join(dest, 'index.html'), servicePage(service, relatedPosts(service, posts)));
+  }
+  if (services.length) writeFileSync(join(out, 'services', 'index.html'), servicesIndexPage(services));
+
   writeFileSync(join(out, 'index.html'), injectHome(readFileSync(join(root, 'index.html'), 'utf8'), posts));
-  writeFileSync(join(out, 'sitemap.xml'), sitemap(posts, gitDate(root, 'index.html') || SITE.updated));
+  writeFileSync(join(out, 'sitemap.xml'), sitemap(posts, gitDate(root, 'index.html') || SITE.updated, services));
   writeFileSync(join(out, 'feed.xml'), feed(posts, today));
-  writeFileSync(join(out, 'llms.txt'), llms(posts));
+  writeFileSync(join(out, 'llms.txt'), llms(posts, services));
   writeFileSync(join(out, 'robots.txt'), robots());
   versionAssets(out);
 

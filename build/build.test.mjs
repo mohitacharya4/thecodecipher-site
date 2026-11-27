@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, gitDate } from './build.mjs';
 import { SITE } from './templates.mjs';
+import { writeService, PRICING_AND_FAQ } from './test-fixtures.mjs';
 
 let root, out;
 
@@ -72,6 +73,10 @@ before(() => {
     'date: 2026-10-30',
     'draft: true',
   ].join('\n'));
+
+  writeService(root, 'mobile-app-development', {}, PRICING_AND_FAQ);
+  writeService(root, 'technical-consulting', { order: '5', name: '"Technical consulting"', updated: '2026-11-28' }, PRICING_AND_FAQ);
+  writeService(root, 'secret-service', { order: '9' }, `${PRICING_AND_FAQ}draft: true\n`);
 
   build({ root, out, today: '2026-11-03' });
 });
@@ -210,4 +215,24 @@ test('nav links to the services hub and marks the current section', () => {
   assert.match(html, /<a href="\/services\/">Services<\/a>/);
   assert.match(html, /<a href="\/blog\/" aria-current="page">Blog<\/a>/);
   assert.match(html, /<span class="footer-links"><a href="\/services\/">Services<\/a> · <a href="\/blog\/">Blog<\/a>/);
+});
+
+test('service pages and the hub are built; drafts are not', () => {
+  const page = readFileSync(join(out, 'services', 'mobile-app-development', 'index.html'), 'utf8');
+  assert.match(page, /<h1[^>]*>Mobile app development for Indian businesses<\/h1>/);
+  assert.match(page, /\/blog\/older-post\//, 'related post with a shared tag is linked');
+  const hub = readFileSync(join(out, 'services', 'index.html'), 'utf8');
+  assert.ok(hub.indexOf('/services/mobile-app-development/') < hub.indexOf('/services/technical-consulting/'));
+  assert.equal(existsSync(join(out, 'services', 'secret-service')), false);
+  assert.equal(existsSync(join(out, 'content')), false);
+});
+
+test('sitemap and llms.txt include the services', () => {
+  const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /<loc>https:\/\/thecodecipher.com\/services\/<\/loc>\s*<lastmod>2026-11-28<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/thecodecipher.com\/services\/mobile-app-development\/<\/loc>\s*<lastmod>2026-11-27<\/lastmod>/);
+  assert.doesNotMatch(sitemap, /secret-service/);
+  const llms = readFileSync(join(out, 'llms.txt'), 'utf8');
+  assert.match(llms, /## Services/);
+  assert.match(llms, /- \[Mobile app development\]\(https:\/\/thecodecipher.com\/services\/mobile-app-development\/\): We build iOS and Android apps from ₹75,000\./);
 });
