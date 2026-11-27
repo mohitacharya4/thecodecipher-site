@@ -204,3 +204,10 @@ test('every page header has a mobile menu button wired to the main nav', () => {
   assert.match(html, /<nav id="site-nav" aria-label="Main">/);
   assert.match(html, /class="menu-cta[^"]*" href="\/#contact"/);
 });
+
+test('nav links to the services hub and marks the current section', () => {
+  const html = readFileSync(join(out, 'blog', 'older-post', 'index.html'), 'utf8');
+  assert.match(html, /<a href="\/services\/">Services<\/a>/);
+  assert.match(html, /<a href="\/blog\/" aria-current="page">Blog<\/a>/);
+  assert.match(html, /<span class="footer-links"><a href="\/services\/">Services<\/a> · <a href="\/blog\/">Blog<\/a>/);
+});

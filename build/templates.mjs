@@ -46,7 +46,7 @@ export function displayDate(iso) {
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;600&display=swap';
 
-function head({ title, description, url, image, imageAlt, imageWidth, imageHeight, type, extra = '' }) {
+export function head({ title, description, url, image, imageAlt, imageWidth, imageHeight, type, extra = '' }) {
   const imageSize = imageWidth && imageHeight
     ? `
   <meta property="og:image:width" content="${imageWidth}">
@@ -86,7 +86,8 @@ ${extra}
 </head>`;
 }
 
-function header() {
+export function header({ current } = {}) {
+  const link = (href, label, key) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}>${label}</a>`;
   return `  <a class="skip" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -100,8 +101,8 @@ function header() {
     </button>
     <nav id="site-nav" aria-label="Main">
       <a href="/#products">Products</a>
-      <a href="/#services">Services</a>
-      <a href="/blog/" aria-current="page">Blog</a>
+      ${link('/services/', 'Services', 'services')}
+      ${link('/blog/', 'Blog', 'blog')}
       <a href="/#contact">Contact</a>
       <a class="menu-cta button" href="/#contact">Get in touch</a>
     </nav>
@@ -110,10 +111,10 @@ function header() {
   </header>`;
 }
 
-function footer() {
+export function footer() {
   return `  <footer class="site-footer wrap">
     <span>© ${new Date().getUTCFullYear()} The Code Cipher</span>
-    <span class="footer-links"><a href="/blog/">Blog</a> · <a href="/feed.xml">RSS</a></span>
+    <span class="footer-links"><a href="/services/">Services</a> · <a href="/blog/">Blog</a> · <a href="/feed.xml">RSS</a></span>
   </footer>
 
   <script src="/decode.js" defer></script>
@@ -168,25 +169,30 @@ export function homeSection(posts) {
     </section>`;
 }
 
-export function postPage(post, related) {
-  const toc = post.toc.length > 1
-    ? `<nav class="toc" aria-labelledby="toc-title">
+export function tocNav(items) {
+  if (items.length < 2) return '';
+  return `<nav class="toc" aria-labelledby="toc-title">
           <p class="toc-title" id="toc-title">On this page</p>
           <ol>
-            ${post.toc.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join('\n            ')}
+            ${items.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join('\n            ')}
           </ol>
-        </nav>`
-    : '';
+        </nav>`;
+}
 
-  const faq = post.faq.length
-    ? `<section class="faq" aria-labelledby="faq">
+export function faqSection(faq) {
+  if (!faq.length) return '';
+  return `<section class="faq" aria-labelledby="faq">
             <h2 id="faq">Frequently asked questions</h2>
-            ${post.faq.map((f) => `<details>
+            ${faq.map((f) => `<details>
               <summary><h3>${esc(f.question)}</h3></summary>
               <div class="faq-answer">${f.answerHtml}</div>
             </details>`).join('\n            ')}
-          </section>`
-    : '';
+          </section>`;
+}
+
+export function postPage(post, related) {
+  const toc = tocNav(post.toc);
+  const faq = faqSection(post.faq);
 
   const updated = post.updated !== post.date
     ? ` · Updated <time datetime="${post.updated}">${displayDate(post.updated)}</time>`
@@ -255,7 +261,7 @@ export function postPage(post, related) {
   })}
 <body class="blog-page">
   <div class="read-progress" aria-hidden="true"><span></span></div>
-${header()}
+${header({ current: 'blog' })}
 
   <main id="main">
     <article class="post">
@@ -356,7 +362,7 @@ export function blogIndexPage(posts) {
     extra: jsonLd({ '@context': 'https://schema.org', '@graph': graph }).replace(/^/gm, '  '),
   })}
 <body class="blog-page">
-${header()}
+${header({ current: 'blog' })}
 
   <main id="main">
     <section class="blog-hero wrap">
