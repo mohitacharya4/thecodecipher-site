@@ -8,8 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import matter from 'gray-matter';
-import { Marked } from 'marked';
 import { SITE, esc, homeSection, postPage, blogIndexPage } from './templates.mjs';
+import { isoDate, renderMarkdown, renderFaq } from './markdown.mjs';
 
 // Only these files and folders are published. Anything else in the repo stays private.
 const PUBLIC = [
@@ -19,13 +19,6 @@ const PUBLIC = [
 
 const START = '<!-- blog:start -->';
 const END = '<!-- blog:end -->';
-
-function isoDate(value, field, file) {
-  if (value === undefined || value === null || value === '') return undefined;
-  const d = value instanceof Date ? value : new Date(String(value));
-  if (Number.isNaN(d.getTime())) throw new Error(`${file}: "${field}" is not a valid date (${value})`);
-  return d.toISOString().slice(0, 10);
-}
 
 // Read an image's pixel size from its PNG or JPEG header, so pages can
 // reserve space for it (no layout shift) and declare it for link previews.
@@ -48,42 +41,6 @@ export function imageSize(file) {
     }
   }
   return null;
-}
-
-function slugify(text) {
-  return text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
-}
-
-function plainText(html) {
-  return html.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-}
-
-function renderMarkdown(markdown) {
-  const toc = [];
-  const used = new Map();
-  const md = new Marked({ gfm: true });
-  md.use({
-    renderer: {
-      heading({ tokens, depth }) {
-        const inner = this.parser.parseInline(tokens);
-        // Posts own the page's only h1, so body headings start at h2.
-        const level = Math.max(depth, 2);
-        let id = slugify(inner);
-        const n = used.get(id) || 0;
-        used.set(id, n + 1);
-        if (n) id = `${id}-${n + 1}`;
-        if (level === 2) toc.push({ id, text: plainText(inner) });
-        return `<h${level} id="${id}">${inner}</h${level}>\n`;
-      },
-      image({ href, title, text }) {
-        const t = title ? ` title="${esc(title)}"` : '';
-        return `<img src="${esc(href)}" alt="${esc(text)}"${t} loading="lazy" decoding="async">`;
-      },
-    },
-  });
-  return { html: md.parse(markdown), toc };
 }
 
 export function loadPosts(root) {
@@ -110,13 +67,7 @@ export function loadPosts(root) {
     const { html, toc } = renderMarkdown(content);
     const words = content.split(/\s+/).filter(Boolean).length;
     const path = `/blog/${slug}/`;
-    const md = new Marked({ gfm: true });
-    const faq = (data.faq || [])
-      .filter((f) => f && f.question && f.answer)
-      .map((f) => {
-        const answerHtml = md.parse(String(f.answer));
-        return { question: String(f.question), answerHtml, answerText: plainText(answerHtml) };
-      });
+    const faq = renderFaq(data.faq);
 
     const coverFile = data.cover ? join(dir, slug, String(data.cover).replace(/^\.?\//, '')) : '';
     if (coverFile && !existsSync(coverFile)) throw new Error(`${file}: cover image "${data.cover}" not found`);
