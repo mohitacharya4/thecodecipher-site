@@ -8,8 +8,9 @@ export const SITE = {
   description: 'The Code Cipher is a product engineering studio. We build our own private products, the Free Invoice Generator, Tabulo and Optipixa, and build mobile apps, web platforms and AI agents for businesses.',
   ogImage: 'https://thecodecipher.com/assets/og-image.png',
   chatEndpoint: 'https://thecodecipher-chat.thecodecipher-studio.workers.dev/chat',
-  // Last time the hand-written homepage changed. Bump when editing index.html.
-  updated: '2026-11-03',
+  // Fallback homepage date for the sitemap when git history is unavailable.
+  // Normally the build uses the date of the last commit to index.html.
+  updated: '2026-11-09',
 };
 
 const PLAIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';

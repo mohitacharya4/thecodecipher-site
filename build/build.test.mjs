@@ -2,8 +2,10 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { build } from './build.mjs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build, gitDate } from './build.mjs';
+import { SITE } from './templates.mjs';
 
 let root, out;
 
@@ -150,9 +152,17 @@ test('sitemap, feed, llms.txt and robots are generated', () => {
   assert.match(sitemap, /<loc>https:\/\/thecodecipher.com\/blog\/older-post\/<\/loc>\s*<lastmod>2026-10-01<\/lastmod>/);
   assert.match(sitemap, /<loc>https:\/\/thecodecipher.com\/blog\/newer-post\/<\/loc>\s*<lastmod>2026-10-25<\/lastmod>/);
   assert.match(sitemap, /<loc>https:\/\/thecodecipher.com\/blog\/<\/loc>/);
+  // Not a git repo, so the homepage falls back to SITE.updated (newer than both posts).
+  assert.match(sitemap, new RegExp(`<loc>https://thecodecipher.com/</loc>\\s*<lastmod>${SITE.updated}</lastmod>`));
   assert.match(readFileSync(join(out, 'feed.xml'), 'utf8'), /<title>Why exact decimal math matters &lt;really&gt;<\/title>/);
   assert.match(readFileSync(join(out, 'llms.txt'), 'utf8'), /\[How to shrink a photo to 50 KB\]\(https:\/\/thecodecipher.com\/blog\/older-post\/\)/);
   assert.match(readFileSync(join(out, 'robots.txt'), 'utf8'), /Disallow: \/admin\//);
+});
+
+test('gitDate reads the last commit date of a tracked file', () => {
+  const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
+  assert.match(gitDate(repo, 'index.html') ?? '', /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(gitDate(tmpdir(), 'nope.html'), undefined);
 });
 
 test('a cover image without alt text fails the build', () => {

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, rea
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import matter from 'gray-matter';
 import { Marked } from 'marked';
 import { SITE, esc, homeSection, postPage, blogIndexPage } from './templates.mjs';
@@ -159,12 +160,25 @@ function relatedTo(post, posts) {
     .map((x) => x.p);
 }
 
-function sitemap(posts) {
+// Date (YYYY-MM-DD) of the last commit that touched `file`, or undefined
+// when git or the history is unavailable (e.g. outside a repo).
+export function gitDate(root, file) {
+  try {
+    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', file], {
+      cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function sitemap(posts, homeUpdated) {
   const latest = posts.reduce((m, p) => (p.updated > m ? p.updated : m), '');
-  const home = latest > SITE.updated ? latest : SITE.updated;
+  const home = latest > homeUpdated ? latest : homeUpdated;
   const urls = [
     { loc: `${SITE.url}/`, lastmod: home },
-    { loc: `${SITE.url}/blog/`, lastmod: latest || SITE.updated },
+    { loc: `${SITE.url}/blog/`, lastmod: latest || homeUpdated },
     ...posts.map((p) => ({ loc: p.url, lastmod: p.updated })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -294,7 +308,7 @@ export function build({ root, out, today = new Date().toISOString().slice(0, 10)
   mkdirSync(join(out, 'blog'), { recursive: true });
   writeFileSync(join(out, 'blog', 'index.html'), blogIndexPage(posts));
   writeFileSync(join(out, 'index.html'), injectHome(readFileSync(join(root, 'index.html'), 'utf8'), posts));
-  writeFileSync(join(out, 'sitemap.xml'), sitemap(posts));
+  writeFileSync(join(out, 'sitemap.xml'), sitemap(posts, gitDate(root, 'index.html') || SITE.updated));
   writeFileSync(join(out, 'feed.xml'), feed(posts, today));
   writeFileSync(join(out, 'llms.txt'), llms(posts));
   writeFileSync(join(out, 'robots.txt'), robots());
