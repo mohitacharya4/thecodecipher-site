@@ -123,3 +123,50 @@ collections:
         widget: boolean
         default: false
         required: false
+
+  - name: services
+    label: Services
+    label_singular: Service
+    description: >-
+      One page per service at /services/<slug>/. Prices shown here are what visitors see.
+      Saving publishes the page within about two minutes, unless "Draft" is on.
+    folder: content/services
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    slug: '{{slug}}'
+    identifier_field: name
+    summary: '{{order}}. {{name}} · {{price_label}}'
+    sortable_fields: [order, name]
+    preview_path: /services/{{slug}}/
+    fields:
+      - { name: name, label: Service name, widget: string, hint: 'Short name, e.g. "Mobile app development". Used on cards and in breadcrumbs.' }
+      - { name: title, label: Page title (SEO), widget: string, maxlength: 70, hint: 'What shows on Google. Under 60 characters shows in full.' }
+      - { name: h1, label: Page heading, widget: string, hint: 'The big heading on the page. Include the search term, e.g. "Mobile app development for Indian businesses".' }
+      - { name: description, label: Meta description, widget: text, minlength: 70, maxlength: 170 }
+      - { name: summary, label: Short answer, widget: text, hint: 'Two or three sentences that answer "what do you do and what does it cost". Include the starting price.' }
+      - { name: order, label: Order, widget: number, value_type: int, hint: 'Position on the services page (1 = first).' }
+      - { name: price_from, label: Lowest price (₹, number only), widget: number, value_type: int, hint: 'e.g. 75000. Used by Google; not shown as text.' }
+      - { name: price_label, label: Price label, widget: string, hint: 'e.g. "from ₹75,000". Shown under the heading and on cards.' }
+      - name: pricing
+        label: Pricing table
+        widget: list
+        min: 1
+        fields:
+          - { name: item, label: What you get, widget: string }
+          - { name: price, label: Price, widget: string, hint: 'e.g. "from ₹75,000", "₹2–5 lakh", "Quote"' }
+          - { name: note, label: Note, widget: string, required: false }
+      - name: faq
+        label: FAQ
+        widget: list
+        min: 2
+        hint: 'At least 2. Always include one about cost.'
+        fields:
+          - { name: question, label: Question, widget: string }
+          - { name: answer, label: Answer, widget: markdown }
+      - { name: related_tags, label: Related blog tags, widget: list, required: false, hint: 'Blog posts with these tags show as Related reading.' }
+      - { name: enquire_subject, label: Enquiry email subject, widget: string, required: false }
+      - { name: updated, label: Last updated, widget: datetime, type: date, hint: 'Set this when prices or content change.' }
+      - { name: draft, label: Draft, widget: boolean, default: false, required: false }
+      - { name: body, label: Page content, widget: markdown, hint: 'Use ## headings: Who it''s for, What you get, How we work, Why work with us.' }
