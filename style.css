@@ -403,6 +403,17 @@ section[id], article[id] { scroll-margin-top: 84px; }
 .enquire:hover { text-decoration: underline; }
 .enquire span[aria-hidden] { display: inline-block; transition: transform 0.15s; }
 .enquire:hover span[aria-hidden] { transform: translateX(3px); }
+.details {
+  align-self: flex-start;
+  margin-top: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.details + .enquire { margin-top: 8px; }
+.details--light { display: inline-block; margin-top: 20px; color: inherit; }
+.service--featured .button--light { margin-right: 16px; }
 .service--featured .button--light { margin-top: 24px; }
 .visually-hidden {
   position: absolute;

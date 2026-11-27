@@ -30,6 +30,7 @@ The build:
 
 - copies only the files in the `PUBLIC` allowlist in `build/build.mjs` (everything else in the repo stays unpublished)
 - renders each post in `content/posts/<slug>/index.md` to `blog/<slug>/index.html` with BlogPosting, BreadcrumbList and FAQPage JSON-LD
+- renders each service in `content/services/<slug>/index.md` to `services/<slug>/index.html` with Service (INR price), FAQPage and BreadcrumbList JSON-LD, plus the `/services/` hub
 - generates `/blog/`, the homepage "Writing" section (between `<!-- blog:start -->` and `<!-- blog:end -->` in `index.html`), `sitemap.xml`, `feed.xml`, `llms.txt` and `robots.txt`
 - adds version hashes to CSS and JS links so new releases show without a hard refresh
 
@@ -43,6 +44,12 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which installs dependenci
 
 Open [thecodecipher.com/admin/](https://thecodecipher.com/admin/) and sign in with GitHub. Each post lives in `content/posts/<slug>/index.md` with its images beside it. Front matter: `title`, `description`, `summary` (shown as the "Short answer"), `date`, `updated`, `tags`, `cover` + `cover_alt`, `faq` and `draft`. A cover image without alt text fails the build.
 
+## Service pages and prices
+
+Each service lives in `content/services/<slug>/index.md`, and the folder name is its URL (`/services/<slug>/`). Edit services and their prices at /admin/ → **Services**. These fields are required: `name`, `title`, `h1`, `description`, `summary` (the "Short answer"), `order`, `price_from` (lowest price in ₹, number only, used by Google), `price_label`, `pricing` (at least one row of `item`, `price`, optional `note`), `faq` (at least 2 questions, including one about cost) and `updated`. The optional fields are `related_tags` (blog tags shown as related reading), `enquire_subject` and `draft`. If a required field is missing, the build fails with the file and field name.
+
+Prices exclude GST wording because the business isn't GST-registered yet. Add a line to the pricing section in `build/service-templates.mjs` once it is.
+
 ## Project structure
 
 ```
@@ -54,8 +61,15 @@ chat.js               "Ask us" chat assistant front end
 blog.js               Blog page motion
 assets/               Logo, icons, OG image, product screenshots
 content/posts/        Blog posts (Markdown + images)
+content/services/     Service pages with prices and FAQs (Markdown)
 admin/                Sveltia CMS (config.yml) — noindex, disallowed in robots.txt
-build/                Build script, page templates and tests
+build/                Build script and tests:
+  build.mjs             entry point: copies files, writes pages, sitemap, feed, llms.txt
+  markdown.mjs          Markdown, FAQ and date helpers
+  templates.mjs         shared page parts, blog pages
+  services.mjs          loads and validates content/services
+  service-templates.mjs service pages and the /services/ hub
+docs/                 Design specs and implementation plans (not published)
 .github/workflows/    Build and deploy to GitHub Pages
 CNAME                 Custom domain for GitHub Pages
 ```

@@ -78,4 +78,6 @@ A clean white background compresses to almost nothing, so most signatures land w
 
 You can do all of the above in most photo editors, but it means juggling crop, resize and export settings for every photo. We built [Optipixa](https://optipixa.thecodecipher.com/) to do it in one step: you set the size the form asks for, such as "350×450 px, under 50 KB", and it finds the best quality that fits. It has presets for passport photos, signatures and A4 documents, handles up to 50 photos at once, and works entirely offline, so your ID photos never leave your phone. Optipixa is currently in closed testing on Android.
 
+Want an app like this for your own business? See our [mobile app development](/services/mobile-app-development/) service.
+
 If you need a tool like this built into your own product or workflow, [talk to us](/#contact).
