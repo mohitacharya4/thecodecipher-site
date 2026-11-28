@@ -26,7 +26,7 @@ faq:
     answer: "You do. The code, the cloud accounts and the domain are in your name from day one."
   - question: What happens after launch?
     answer: "We can host, monitor and maintain the application on a monthly plan, or hand it over to your own team with documentation and a walkthrough."
-related_tags: []
+related_tags: [Web development, Hiring developers]
 updated: 2026-11-27
 ---
 

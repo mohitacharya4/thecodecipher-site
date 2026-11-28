@@ -25,7 +25,7 @@ faq:
     answer: "No. The report is yours to use with any team."
   - question: Can you review a quote from another developer or agency?
     answer: "Yes. We check whether the scope, technology and price make sense, and point out what is missing, usually in one or two hours."
-related_tags: []
+related_tags: [Hiring developers]
 updated: 2026-11-27
 ---
 

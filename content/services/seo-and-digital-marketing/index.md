@@ -26,7 +26,7 @@ faq:
     answer: "No, and nobody honestly can. We commit to the work, show you what we did every month, and measure it against enquiries and sales, not vanity metrics."
   - question: What is AI search optimisation?
     answer: "Tools like ChatGPT, Gemini and Perplexity now answer many questions directly. We structure your pages with clear answers, FAQs and structured data so these tools can understand your business and cite you."
-related_tags: []
+related_tags: [SEO]
 updated: 2026-11-27
 ---
 

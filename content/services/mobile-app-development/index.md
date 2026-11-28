@@ -29,7 +29,7 @@ faq:
     answer: "Yes. We prepare the store listing, screenshots and privacy policy, and handle the review process. The developer accounts are in your name."
   - question: Who owns the app and the code?
     answer: "You do. The code, the store accounts and any cloud services are in your name from the start."
-related_tags: []
+related_tags: [App development]
 updated: 2026-11-27
 ---
 
