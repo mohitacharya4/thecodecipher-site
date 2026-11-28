@@ -27,7 +27,7 @@ faq:
   - question: What happens after launch?
     answer: "We can host, monitor and maintain the application on a monthly plan, or hand it over to your own team with documentation and a walkthrough."
 related_tags: [Web development, Hiring developers]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 A web application is easy to start and hard to run well. The first version is usually fine. The trouble comes later: pages that slow down as data grows, a release that breaks billing, or a system only one developer understands.
@@ -40,6 +40,10 @@ We build web applications and SaaS products that are meant to keep working: clea
 - **Businesses running on spreadsheets and email** that need a proper system for orders, inventory, bookings or approvals.
 - **Teams whose current platform is struggling:** slow under load, hard to change, or costly to host.
 - **Companies that need a customer portal** where clients can log in, see their data and download documents.
+
+## Not sure the idea will work yet? Start small
+
+Before committing to a full MVP, you can [test the idea for ₹15,000](/services/idea-validation-and-mvp/) in two weeks, with a landing page or prototype in front of real customers and an honest recommendation at the end. If you go ahead, the ₹15,000 is deducted from the build. We then start with the smallest version that real users can pay for, and scale the architecture as traffic grows, not before.
 
 ## What do you get?
 

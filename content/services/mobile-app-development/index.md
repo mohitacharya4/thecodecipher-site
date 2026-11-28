@@ -29,8 +29,10 @@ faq:
     answer: "Yes. We prepare the store listing, screenshots and privacy policy, and handle the review process. The developer accounts are in your name."
   - question: Who owns the app and the code?
     answer: "You do. The code, the store accounts and any cloud services are in your name from the start."
+  - question: Can I start with a smaller budget?
+    answer: "Yes. Our two-week idea test costs ₹15,000 and shows whether people want the app before you pay for a full build. If you go ahead, the ₹15,000 is deducted from the app's price, and we can start with a lean first version."
 related_tags: [App development]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 A good app feels simple to the person using it. Getting there takes careful decisions about what to leave out, how the app behaves on a cheap phone with patchy network, and what happens when someone sets their font size to the largest setting.
@@ -45,6 +47,10 @@ We design and build mobile apps for Indian businesses, from a first version you 
 - **Companies with an app that needs rescuing:** slow, crashing or stuck on an old version, and the original developer is gone.
 
 If you are not sure an app is the right answer, a fast mobile website is sometimes better and cheaper. We will tell you on the first call.
+
+## Not sure the idea will work yet? Start small
+
+You don't have to spend lakhs to find out. Our [two-week idea test](/services/idea-validation-and-mvp/) costs ₹15,000: we put a landing page or clickable prototype in front of real people and tell you honestly whether to build. If you go ahead, the ₹15,000 is deducted from the app's price. Then we build a lean first version and grow it into the full app once it has users.
 
 ## What do you get?
 

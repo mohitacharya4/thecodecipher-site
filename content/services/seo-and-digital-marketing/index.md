@@ -27,7 +27,7 @@ faq:
   - question: What is AI search optimisation?
     answer: "Tools like ChatGPT, Gemini and Perplexity now answer many questions directly. We structure your pages with clear answers, FAQs and structured data so these tools can understand your business and cite you."
 related_tags: [SEO]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 Most small business websites in India look fine and get almost no visitors from search. The reasons are usually fixable: pages that don't match what people actually type into Google, technical problems that stop pages from being indexed, and no content that answers customers' real questions.
@@ -40,6 +40,10 @@ We find those problems, fix them, and build the pages and posts that bring in th
 - **Service companies** whose clients search before they call: consultants, agencies, manufacturers, B2B suppliers.
 - **Online stores and D2C brands** that rely too heavily on paid ads and want traffic that doesn't stop when the budget does.
 - **New websites** that launched recently and get almost no traffic from Google yet.
+
+## Launching something new? Find your first customers
+
+If you have a new product or service and no customers yet, start with our [two-week idea test](/services/idea-validation-and-mvp/) for ₹15,000. We write a landing page in your customers' words, run a small tracked ad or outreach test, and show you who signs up and what each sign-up cost. It tells you whether the idea works and brings in your first interested customers. If you go on to build the product with us, the ₹15,000 is deducted from the build.
 
 ## What do you get?
 

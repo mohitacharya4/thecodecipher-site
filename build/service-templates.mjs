@@ -6,14 +6,20 @@ const EMAIL = 'thecodecipher@gmail.com';
 const CAL = 'https://cal.com/thecodecipher/15min';
 export const INTERNATIONAL = 'Outside India? We work with clients in the US, UK and Europe too. Ask for USD pricing.';
 
+// A service name as it reads mid-sentence: "Mobile app development" -> "mobile app
+// development", while acronyms such as AI, SEO and MVP keep their capitals.
+export function inSentence(name) {
+  return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+}
+
 function mailto(service) {
-  const body = `Hi,\n\nI'd like to talk about ${service.name.toLowerCase()}.\n\nWhat we need:\n\nTimeline:\n\nRough budget:\n\nCompany / website:\n\nThanks,\n`;
+  const body = `Hi,\n\nI'd like to talk about ${inSentence(service.name)}.\n\nWhat we need:\n\nTimeline:\n\nRough budget:\n\nCompany / website:\n\nThanks,\n`;
   return `mailto:${EMAIL}?subject=${encodeURIComponent(service.enquireSubject)}&body=${encodeURIComponent(body)}`;
 }
 
 function ctas(service, where) {
   return `<p class="service-ctas">
-          <a class="button" data-umami-event="Enquire: ${esc(service.name)}" href="${esc(mailto(service))}">Enquire about ${esc(service.name.toLowerCase())} <span aria-hidden="true">→</span></a>
+          <a class="button" data-umami-event="Enquire: ${esc(service.name)}" href="${esc(mailto(service))}">Enquire about ${esc(inSentence(service.name))} <span aria-hidden="true">→</span></a>
           <a class="button button--ghost" data-umami-event="Book call: ${esc(service.name)} (${where})" href="${CAL}" target="_blank" rel="noopener">Book a 15-min call<span class="visually-hidden"> (opens Cal.com in a new tab)</span></a>
         </p>`;
 }
@@ -108,7 +114,7 @@ ${header({ current: 'services' })}
     <section class="post-cta wrap" aria-labelledby="cta-title">
       <div class="contact-card">
         <div class="contact-text">
-          <p class="contact-line" id="cta-title">Ready to talk about ${esc(service.name.toLowerCase())}?</p>
+          <p class="contact-line" id="cta-title">Ready to talk about ${esc(inSentence(service.name))}?</p>
           <p class="contact-sub">Tell us what you need. We reply within 24 hours with questions or a quote.</p>
         </div>
         <div class="contact-actions">

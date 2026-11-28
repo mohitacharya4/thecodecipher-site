@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { servicePage, servicesIndexPage, INTERNATIONAL } from './service-templates.mjs';
+import { servicePage, servicesIndexPage, INTERNATIONAL, inSentence } from './service-templates.mjs';
 
 const service = {
   slug: 'mobile-app-development', name: 'Mobile app development', title: 'Mobile App Development in India',
@@ -54,4 +54,11 @@ test('hub lists every service with price and ItemList JSON-LD', () => {
   assert.ok(html.includes(INTERNATIONAL));
   const list = graph(html).find((n) => n['@type'] === 'ItemList');
   assert.deepEqual(list.itemListElement.map((i) => i.position), [1, 2]);
+});
+
+test('inSentence lowercases only a leading ordinary word and keeps acronyms', () => {
+  assert.equal(inSentence('Mobile app development'), 'mobile app development');
+  assert.equal(inSentence('Idea validation and MVP'), 'idea validation and MVP');
+  assert.equal(inSentence('AI voice and chat agents'), 'AI voice and chat agents');
+  assert.equal(inSentence('SEO and digital marketing'), 'SEO and digital marketing');
 });
